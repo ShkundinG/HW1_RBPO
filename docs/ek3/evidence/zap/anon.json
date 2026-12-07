@@ -1,0 +1,69 @@
+{
+  "mode": "anon",
+  "zap_version": "2.17.1",
+  "target": "http://notes-app:4300",
+  "passive_queue_remaining": 0,
+  "observed_urls": [
+    "http://notes-app:4300",
+    "http://notes-app:4300/health",
+    "http://notes-app:4300/notes",
+    "http://notes-app:4300/notes/00000000-0000-4000-8000-000000000000"
+  ],
+  "observations": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "expected": 200,
+      "authenticated": false,
+      "nosniff": "nosniff",
+      "cache_control": "no-store"
+    },
+    {
+      "method": "GET",
+      "path": "/notes",
+      "status": 401,
+      "expected": 401,
+      "authenticated": false,
+      "nosniff": "nosniff",
+      "cache_control": "no-store"
+    },
+    {
+      "method": "POST",
+      "path": "/notes",
+      "status": 401,
+      "expected": 401,
+      "authenticated": false,
+      "nosniff": "nosniff",
+      "cache_control": "no-store"
+    },
+    {
+      "method": "GET",
+      "path": "/notes/00000000-0000-4000-8000-000000000000",
+      "status": 401,
+      "expected": 401,
+      "authenticated": false,
+      "nosniff": "nosniff",
+      "cache_control": "no-store"
+    },
+    {
+      "method": "PATCH",
+      "path": "/notes/00000000-0000-4000-8000-000000000000",
+      "status": 401,
+      "expected": 401,
+      "authenticated": false,
+      "nosniff": "nosniff",
+      "cache_control": "no-store"
+    },
+    {
+      "method": "DELETE",
+      "path": "/notes/00000000-0000-4000-8000-000000000000",
+      "status": 401,
+      "expected": 401,
+      "authenticated": false,
+      "nosniff": "nosniff",
+      "cache_control": "no-store"
+    }
+  ],
+  "alerts": []
+}
