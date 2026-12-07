@@ -4,6 +4,10 @@
 
 Прежние результаты относятся к `ek3`: [проверки CI](https://github.com/ShkundinG/HW1_RBPO/actions/runs/47917248547), [проверка образа](https://github.com/ShkundinG/HW1_RBPO/actions/runs/47917248399). Код приложения не изменён. E-09 — пассивный ZAP 2.17.1: 6/6 анонимных и 9/9 авторизованных проверок, 0 alerts. Проверен commit `23105dc`. ID образа и SHA-256 указаны в [метаданных](evidence/zap/run-info.txt). Отчёты: [anon](evidence/zap/anon.json), [auth](evidence/zap/auth.json). [CI](https://github.com/ShkundinG/HW1_RBPO/actions/runs/47924215778) успешно завершён. Полный HTTP-контракт также повторяется в image CI.
 
+E-09 подтверждает `SR-01`, `SR-03`, `SR-06`, `SR-08` в рамках `T-01`, `T-04`, `T-07`, `T-10` и решений `D-01`, `D-02`, `D-03`, `D-04`. Покрытие ограничено проверенными HTTP-сценариями.
+
+Повторный CI для commit `568c396`: [основные проверки](https://github.com/ShkundinG/HW1_RBPO/actions/runs/47924875268), [образ](https://github.com/ShkundinG/HW1_RBPO/actions/runs/47924875378), [ZAP](https://github.com/ShkundinG/HW1_RBPO/actions/runs/47924875164) — успешно.
+
 ## Идентификация снимка
 
 Версию комплекта фиксирует тег `ek3`. Исходный commit сборки и HTTP-прогона — `a556626a3a466123db051abad731480eb725e228`. Тег добавляет материалы, первичные свидетельства, настройку анализаторов и их запуск в CI. Проверить неизменность исходников, входов сборки и тестов можно командой ниже. Локальный образ Linux/amd64 имеет ID `sha256:f7e6e1987a5c293d9e85be24a20272c215d97ebbf6b08a25eafb616035bcba20`. В [метаданных сборки](evidence/image.build-metadata.json) конфигурация записана отдельным дайджестом `sha256:a8ae9ca825c8fc5e4ee3b8d643f2b1174d63a43376229d38f14dbaf886d45c94`. Метка `org.opencontainers.image.revision` соответствует исходному коммиту.
