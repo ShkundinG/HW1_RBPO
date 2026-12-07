@@ -1,0 +1,14 @@
+2026-12-07T23:48:05.1832217+03:00
+Source commit
+a556626a3a466123db051abad731480eb725e228
+curl: (7) Failed to connect to 127.0.0.1:4317 after 0 ms: Could not connect to server
+{"status":"ok","service":"notes-service"}
+
+> hw1_rbpo@0.1.0 test:http C:\Users\Пользователь\Downloads\HW1_RBPO-main\HW1_RBPO-main
+> node test/http-contract.mjs
+
+HTTP contract: Node v22.19.0; stand=local-process; target=http://127.0.0.1:4317
+PASS D-01: GET /health=200; five protected operations: 10 expected 401; stored fixture unchanged
+PASS D-03/D-04: authenticated CRUD statuses 201/200/200/204/404; JSON, nosniff, no-store; empty 204
+PASS D-02-V6: content=10000 UTF-16 units in both cases; UTF-8 body 32768=201, 32769=400 bad_json; list unchanged
+HTTP contract exit status 0

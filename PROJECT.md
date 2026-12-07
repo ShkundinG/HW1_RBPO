@@ -1,5 +1,17 @@
 # PROJECT: Notes Service
 
+## Кандидат EK3
+
+Владелец управляет личными текстовыми заметками через HTTP API. Один экземпляр соответствует одному владельцу `default-user`. Клиент передаёт один токен, хранилище существует только в памяти процесса. Реальные записи и общая многопользовательская эксплуатация выходят за границы кандидата. Изменения после EK1 ограничены безопасностью, проверяемостью и воспроизводимостью.
+
+Установленный по умолчанию адрес процесса `127.0.0.1`. Для контейнера допускается внутренний `HOST=0.0.0.0` при тестировании в `--network none` или при публикации порта только на локальном интерфейсе. Токен передаётся при запуске. Защищённые JSON-ответы помечаются `Cache-Control: no-store`. Приём JSON ограничен 32 КиБ закодированных данных, проверка типов полей выполняется до изменения состояния.
+
+- [Требования SR](docs/ek1/security-requirements.md), [угрозы T](docs/ek1/threat-model.md), [решения D](docs/ek1/security-decisions.md), [матрица трассировки](docs/ek1/traceability.md)
+- [Воспроизведение](docs/ek3/reproduce.md), [индекс свидетельств](docs/ek3/evidence-index.md), [реестр находок](docs/ek3/findings-register.md), [решение о выпуске](docs/ek3/release-decision.md)
+- [Фиксация версии и сдача](SUBMISSION.md), [вклад](CONTRIBUTIONS.md), [использование ИИ](AI_USAGE.md)
+
+Ниже сохранён паспорт EK1 для истории модели.
+
 ## 1. Краткое описание
 
 Notes Service - минимальный backend-сервис для личных заметок. Пользователь хранит небольшие текстовые записи, помечает их тегами, может просмотреть список, открыть отдельную заметку, изменить ее, архивировать или удалить.
@@ -137,7 +149,8 @@ pnpm build
 Запуск в Linux/macOS:
 
 ```bash
-NOTES_API_TOKEN=dev-token pnpm start
+export NOTES_API_TOKEN=dev-token
+pnpm start
 ```
 
 Запуск в PowerShell:
@@ -154,7 +167,7 @@ pnpm start
 Healthcheck:
 
 ```bash
-curl http://localhost:4300/health
+curl http://127.0.0.1:4300/health
 ```
 
 Ожидаемый ответ:
@@ -166,7 +179,7 @@ curl http://localhost:4300/health
 Запрос без token:
 
 ```bash
-curl http://localhost:4300/notes
+curl http://127.0.0.1:4300/notes
 ```
 
 Ожидаемый результат: `401`.
@@ -174,7 +187,7 @@ curl http://localhost:4300/notes
 Запрос с token:
 
 ```bash
-curl -H "Authorization: Bearer dev-token" http://localhost:4300/notes
+curl -H "Authorization: Bearer ${NOTES_API_TOKEN}" http://127.0.0.1:4300/notes
 ```
 
 Ожидаемый результат:
@@ -186,8 +199,8 @@ curl -H "Authorization: Bearer dev-token" http://localhost:4300/notes
 Создание заметки:
 
 ```bash
-curl -X POST http://localhost:4300/notes \
-  -H "Authorization: Bearer dev-token" \
+curl -X POST http://127.0.0.1:4300/notes \
+  -H "Authorization: Bearer ${NOTES_API_TOKEN}" \
   -H "Content-Type: application/json" \
   -d "{\"title\":\"EK1\",\"content\":\"План защиты\",\"tags\":[\"security\"]}"
 ```

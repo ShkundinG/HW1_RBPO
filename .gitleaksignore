@@ -1,0 +1,6 @@
+# Reviewed EK1 examples: literal dev-token on loopback. Keep the exception to exact Git findings.
+111737128550add9c106c17dcfda354d366f8833:DEFENSE_GUIDE.md:curl-auth-header:105
+111737128550add9c106c17dcfda354d366f8833:PROJECT.md:curl-auth-header:190
+111737128550add9c106c17dcfda354d366f8833:README.md:curl-auth-header:67
+1e6a95afc629245883b034cd478e6250c65f66ee:README.md:curl-auth-header:37
+1e6a95afc629245883b034cd478e6250c65f66ee:PROJECT.md:curl-auth-header:45

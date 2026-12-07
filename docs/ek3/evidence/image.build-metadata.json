@@ -1,0 +1,73 @@
+{
+  "buildx.build.provenance": {
+    "builder": {
+      "id": ""
+    },
+    "buildType": "https://mobyproject.org/buildkit@v1",
+    "materials": [
+      {
+        "uri": "pkg:docker/alpine@3.25?digest=sha256:9a02d613f3a6d99870f9a9dd74a8cd2fe7cd1e61ff8d0b44381464e26b8b8d0d\u0026platform=linux%2Famd64",
+        "digest": {
+          "sha256": "9a02d613f3a6d99870f9a9dd74a8cd2fe7cd1e61ff8d0b44381464e26b8b8d0d"
+        }
+      },
+      {
+        "uri": "pkg:docker/node@22-alpine?digest=sha256:6a0bf90f61533d4e81c50cde9fef48e29ee57f96ad8c8fe55b1d2dbeb234cb5f\u0026platform=linux%2Famd64",
+        "digest": {
+          "sha256": "6a0bf90f61533d4e81c50cde9fef48e29ee57f96ad8c8fe55b1d2dbeb234cb5f"
+        }
+      }
+    ],
+    "invocation": {
+      "configSource": {
+        "entryPoint": "Dockerfile"
+      },
+      "parameters": {
+        "frontend": "dockerfile.v0",
+        "args": {
+          "build-arg:VCS_REF": "a556626a3a466123db051abad731480eb725e228"
+        },
+        "locals": [
+          {
+            "name": "context"
+          },
+          {
+            "name": "dockerfile"
+          }
+        ],
+        "root": {
+          "configSource": {
+            "path": "Dockerfile"
+          },
+          "request": {
+            "args": {
+              "build-arg:VCS_REF": "a556626a3a466123db051abad731480eb725e228",
+              "vcs:localdir:context": ".",
+              "vcs:localdir:dockerfile": ".",
+              "vcs:revision": "a556626a3a466123db051abad731480eb725e228",
+              "vcs:source": "https://github.com/SST070/HW1_RBPO.git"
+            }
+          }
+        },
+        "compatibilityVersion": 20
+      },
+      "environment": {
+        "dockerfileVersion": "1.24.0",
+        "platform": "linux/amd64"
+      }
+    }
+  },
+  "buildx.build.ref": "default/default/lx7otm02phy60t1a5huvha48a",
+  "containerimage.config.digest": "sha256:a8ae9ca825c8fc5e4ee3b8d643f2b1174d63a43376229d38f14dbaf886d45c94",
+  "containerimage.descriptor": {
+    "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+    "digest": "sha256:f7e6e1987a5c293d9e85be24a20272c215d97ebbf6b08a25eafb616035bcba20",
+    "size": 1482,
+    "platform": {
+      "architecture": "amd64",
+      "os": "linux"
+    }
+  },
+  "containerimage.digest": "sha256:f7e6e1987a5c293d9e85be24a20272c215d97ebbf6b08a25eafb616035bcba20",
+  "image.name": "docker.io/library/notes-ek3:candidate"
+}

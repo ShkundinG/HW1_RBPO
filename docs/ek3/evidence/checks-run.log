@@ -1,0 +1,89 @@
+Checks provenance recorded on 2026-12-07T23:51:46.4822406+03:00
+Application source commit: a556626a3a466123db051abad731480eb725e228
+Git diff against this commit for src, package.json, pnpm-lock.yaml: no differences
+Environment: Windows x64, PowerShell, Node.js 22.19.0
+
+SAST | Semgrep OSS 1.188.0
+semgrep scan --config security/semgrep.yml --strict --error --disable-version-check --metrics=off --no-git-ignore --json-output docs/ek3/evidence/sast-semgrep.json src
+Setup runs reported invalid YAML, then invalid TypeScript import-pattern syntax. The config was corrected and the application inputs remained unchanged.
+
+
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 4 files with 5 Code rules:
+  Scanning 4 files with 5 ts rules.
+
+
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 0 (0 blocking)
+ • Rules run: 5
+ • Targets scanned: 4
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 5 rules on 4 files: 0 findings.
+Exit status: 0. Machine report has zero findings and zero errors.
+
+Secret scan | Gitleaks 8.30.1
+git archive --format zip -o .ek3-tools/source-a556.zip a556626a3a466123db051abad731480eb725e228
+From the unpacked archive root: gitleaks dir --config .gitleaks.toml --redact=100 --no-banner --no-color --report-format json --report-path <private-report> .
+11:49PM INF scanned ~113777 bytes (113.78 KB) in 23.6ms
+11:49PM WRN leaks found: 5
+Initial archive scan exit status: 1. Five known loopback documentation examples.
+Before additions to .gitleaksignore: gitleaks git --config .gitleaks.toml --redact=100 --no-banner --no-color --log-opts=--all --report-format json --report-path <private-report> .
+11:47PM INF 7 commits scanned.
+11:47PM INF scanned ~151798 bytes (151.80 KB) in 381ms
+11:47PM WRN leaks found: 5
+Initial history scan exit status: 1. Five historical locations for the same demo token.
+Repeat dir on working tree after interpolation in README.md, PROJECT.md and DEFENSE_GUIDE.md:
+11:50PM INF scanned ~655388 bytes (655.39 KB) in 72.3ms
+11:50PM INF no leaks found
+Repeat directory scan exit status: 0.
+Repeat git --log-opts=--all with the five exact reviewed historical fingerprints in .gitleaksignore (automatically loaded):
+11:50PM INF 7 commits scanned.
+11:50PM INF scanned ~151798 bytes (151.80 KB) in 503ms
+11:50PM INF no leaks found
+Repeat history scan exit status: 0. Reachable refs as observed at these history scans:
+refs/heads/codex/ek3 a556626a3a466123db051abad731480eb725e228
+refs/remotes/origin/main a019ae903021ea0ce8862a890edbec16cfaf3015
+refs/tags/ek1 1b1a24b9971ffd71a7927ff3ca13daef508d434d
+Public reports exported via node security/export-gitleaks.mjs <private-report> <public-report>. Secret and Match fields were discarded.
+
+Software composition analysis | pnpm 10.0.0, npm public registry
+pnpm audit --audit-level low --json --registry=https://registry.npmjs.org/
+Exit status: 0; zero listed advisories. Manifest/lockfile dependency tree includes build and test dependencies.
+
+Project dependency inventory | Syft 1.57.2 Windows/amd64
+syft scan file:pnpm-lock.yaml --source-name hw1_rbpo --source-version 0.1.0 -o cyclonedx-json=docs/ek3/evidence/sbom-project.cdx.json
+Exit status: 0; CycloneDX 1.7, three npm components (@types/node, typescript, undici-types) and the input file entry.
+
+Workflow syntax | actionlint 1.7.12
+actionlint -no-color .github/workflows/ek3.yml .github/workflows/ek3-image.yml
+1.7.12
+installed by downloading from release page
+built with go1.26.1 compiler for windows/amd64
+Exit status: 0.
+
+SHA-256 of check inputs (processed working-tree bytes)
+7cb43c67e78d144d0c382e0e61d221b2cc74102226875c21fceb1c8a10d07fcf  security/semgrep.yml
+9ed226804d17a92b915bb9d498bf4656eed5d4ba5ee728c4ec5c08b7036c7a86  .gitleaks.toml
+244884740e32e826cfe679cdc3eadf3f0cea498942bc88a4c1737f875a52cdf0  .gitleaksignore
+602ab1b7f8cafb0f0ad6522f35f1e6b1bd3af626731af43f0bdb7d4288afce3c  package.json
+1c3df6101d33e4790ee64ffa891987f7b6a01a24218a099cd2838bf42287c9a6  pnpm-lock.yaml
+e9e80e039d4417cb9da136f95eb08a609c7b6cc43de45cf6c4d7820252c69e39  README.md
+0283a2bf8d57efded1b071e5b4f0225dbbb922313409d2f0ab0d8bce5c2d9fef  PROJECT.md
+9aa5da533631a82e9fbf2b2151ac2032ddd99e5df72d07b4d67168beed37a0ac  DEFENSE_GUIDE.md
+916d5bb1ebd344965caca6ffd2e7abd89cd92e616bc04cd7d293340cd73c7886  .github/workflows/ek3.yml
+9a45eca372a9a77040123718f939d400025761c6227c94fbe9743fc38e61aca1  .github/workflows/ek3-image.yml
+
+SHA-256 of published reports
+4ad45a86a348de89e0b476634f4655933e8b52de9a7a8b448b93269ddfd64e89  sast-semgrep.json
+53cf766e149ac795aa020ce3567d0f98cd6f9ce632ed4b24d5e0a0858b751ff3  secret-gitleaks.json
+60c33b37dd20d6a097b978231feac10e4d89466071b1239aea767007d422ade0  secret-gitleaks-history.json
+37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570  secret-gitleaks-retest.json
+37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570  secret-gitleaks-history-retest.json
+1a77ced3a417a0f25915150d20e902938dfb54eee86b9272010244891d14e676  sca-pnpm.json
+b6fb36c44b26cdebc8d0d0a4300df1c48ecdf108c56a1b317a5e7f226a330922  sbom-project.cdx.json

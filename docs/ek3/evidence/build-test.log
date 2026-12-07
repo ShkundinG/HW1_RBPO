@@ -1,0 +1,28 @@
+2026-12-07T23:47:57.6800801+03:00
+Source commit
+a556626a3a466123db051abad731480eb725e228
+Versions
+v22.19.0
+10.0.0
+Install
+Already up to date
+Done in 310ms
+
+> hw1_rbpo@0.1.0 typecheck C:\Users\Пользователь\Downloads\HW1_RBPO-main\HW1_RBPO-main
+> tsc -p tsconfig.json --noEmit
+
+
+> hw1_rbpo@0.1.0 build C:\Users\Пользователь\Downloads\HW1_RBPO-main\HW1_RBPO-main
+> tsc -p tsconfig.json
+
+
+> hw1_rbpo@0.1.0 test C:\Users\Пользователь\Downloads\HW1_RBPO-main\HW1_RBPO-main
+> tsc -p tsconfig.tests.json && node .test-dist/test/run-tests.js
+
+PASS D-01/D-05/D-06: no startup with empty token; default listener on IPv4 loopback
+PASS D-01-V4: foreign owner cannot list, read, update or delete; absent and foreign 404 match
+PASS D-02: invalid field types and non-object updates return 400 with unchanged state
+PASS D-02-V2/V3: malformed JSON and oversized ASCII fixture return 400 bad_json
+PASS D-01/D-03/D-04: 401 absent and invalid token, CRUD, no-store, nosniff, deleted 404
+PASS D-03-V3: injected dependency failure returns generic 500 response
+Build and test exit status 0

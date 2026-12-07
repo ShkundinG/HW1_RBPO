@@ -1,0 +1,6 @@
+Image: sha256:f7e6e1987a5c293d9e85be24a20272c215d97ebbf6b08a25eafb616035bcba20; source: a556626a3a466123db051abad731480eb725e228; synthetic per-run token; Docker network mode: none; no published host ports
+HTTP contract: Node v22.23.5; stand=container; target=http://127.0.0.1:4300
+PASS D-01: GET /health=200; five protected operations: 10 expected 401; stored fixture unchanged
+PASS D-03/D-04: authenticated CRUD statuses 201/200/200/204/404; JSON, nosniff, no-store; empty 204
+PASS D-02-V6: content=10000 UTF-16 units in both cases; UTF-8 body 32768=201, 32769=400 bad_json; list unchanged
+Exit status: 0

@@ -1,6 +1,18 @@
 # HW1_RBPO: Notes Service
 
-Проект для EK1 по РБПО: минимальный веб-API сервиса личных заметок с развернутой концепцией безопасности.
+Notes Service хранит личные текстовые заметки. Кандидат EK3 предназначен для изолированного однопользовательского стенда с синтетическими данными.
+
+## Комплект EK3
+
+| Материал | Где смотреть |
+| --- | --- |
+| Версия, состав кандидата и порядок сдачи | [SUBMISSION.md](SUBMISSION.md) |
+| Паспорт, требования, угрозы и проектные решения | [PROJECT.md](PROJECT.md#кандидат-ek3) |
+| Сборка, запуск и повторяемые проверки | [Воспроизведение](docs/ek3/reproduce.md) |
+| Связи SR/T/D с фактическими прогонами | [Индекс свидетельств](docs/ek3/evidence-index.md) |
+| Применимость результатов, исправления и ограничения | [Реестр находок и решений](docs/ek3/findings-register.md) |
+| Допуск и остаточный риск | [Решение о выпуске](docs/ek3/release-decision.md) |
+| Наблюдаемый вклад и проверка работы с ИИ | [CONTRIBUTIONS.md](CONTRIBUTIONS.md), [AI_USAGE.md](AI_USAGE.md) |
 
 ## Что это за продукт
 
@@ -27,7 +39,8 @@ pnpm build
 Запуск в Linux/macOS:
 
 ```bash
-NOTES_API_TOKEN=dev-token pnpm start
+export NOTES_API_TOKEN=dev-token
+pnpm start
 ```
 
 Запуск в PowerShell:
@@ -40,8 +53,8 @@ pnpm start
 Проверка:
 
 ```bash
-curl http://localhost:4300/health
-curl -H "Authorization: Bearer dev-token" http://localhost:4300/notes
+curl http://127.0.0.1:4300/health
+curl -H "Authorization: Bearer ${NOTES_API_TOKEN}" http://127.0.0.1:4300/notes
 ```
 
 Ожидаемый результат:
@@ -64,8 +77,8 @@ curl -H "Authorization: Bearer dev-token" http://localhost:4300/notes
 Пример создания заметки:
 
 ```bash
-curl -X POST http://localhost:4300/notes \
-  -H "Authorization: Bearer dev-token" \
+curl -X POST http://127.0.0.1:4300/notes \
+  -H "Authorization: Bearer ${NOTES_API_TOKEN}" \
   -H "Content-Type: application/json" \
   -d "{\"title\":\"План защиты\",\"content\":\"Показать T-01 -> SR-01 -> D-01\",\"tags\":[\"ek1\"]}"
 ```

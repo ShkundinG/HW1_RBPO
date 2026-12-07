@@ -25,7 +25,8 @@ jobs:
           docker build --platform linux/amd64 --provenance=false \
             --build-arg VCS_REF="$GITHUB_SHA" \
             --metadata-file evidence/image.build-metadata.json \
-            --iidfile evidence/image.id.txt --tag notes-ek3:ci .
+            --tag notes-ek3:ci .
+          docker image inspect notes-ek3:ci --format '{{.Id}}' > evidence/image.id.txt
           docker image inspect "$(cat evidence/image.id.txt)" > evidence/image.metadata.json
 
       - name: Check health and access policy on the image

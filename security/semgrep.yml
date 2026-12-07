@@ -12,13 +12,8 @@ rules:
     languages: [typescript]
     severity: ERROR
     message: The service does not require the ability to launch child processes.
-    pattern-either:
-      - pattern: import ... from "node:child_process"
-      - pattern: import ... from "child_process"
-      - pattern: require("node:child_process")
-      - pattern: require("child_process")
-      - pattern: import("node:child_process")
-      - pattern: import("child_process")
+    pattern-regex: >-
+      \b(?:from\s+|import\s*(?:\(\s*)?|require\s*\(\s*)["'](?:node:)?child_process["']
 
   - id: notes-credential-logging
     languages: [typescript]
@@ -46,4 +41,4 @@ rules:
     pattern-either:
       - pattern: $RESPONSE.end($ERROR.stack)
       - pattern: sendJson($RESPONSE, $STATUS, $ERROR.stack)
-      - pattern: sendJson($RESPONSE, $STATUS, { ..., $KEY: $ERROR.stack, ... })
+      - pattern: 'sendJson($RESPONSE, $STATUS, { ..., $KEY: $ERROR.stack, ... })'
