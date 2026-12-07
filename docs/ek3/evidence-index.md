@@ -2,7 +2,7 @@
 
 ## Уточнённая версия
 
-Прежние результаты относятся к `ek3`: [проверки CI](https://github.com/ShkundinG/HW1_RBPO/actions/runs/47917248547), [проверка образа](https://github.com/ShkundinG/HW1_RBPO/actions/runs/47917248399). Код приложения не изменён. E-09 — дополнительный пассивный ZAP, анонимный и авторизованный проходы; отчёты и выводы пока не получены. После прогона указать здесь commit, ID образа, ссылку на артефакт CI или сохранённые отчёты, покрытие и результат. Полный HTTP-контракт также повторяется в image CI.
+Прежние результаты относятся к `ek3`: [проверки CI](https://github.com/ShkundinG/HW1_RBPO/actions/runs/47917248547), [проверка образа](https://github.com/ShkundinG/HW1_RBPO/actions/runs/47917248399). Код приложения не изменён. E-09 — пассивный ZAP 2.17.1: 6/6 анонимных и 9/9 авторизованных проверок, 0 alerts. Проверен commit `23105dc`. ID образа и SHA-256 указаны в [метаданных](evidence/zap/run-info.txt). Отчёты: [anon](evidence/zap/anon.json), [auth](evidence/zap/auth.json). [CI](https://github.com/ShkundinG/HW1_RBPO/actions/runs/47924215778) успешно завершён. Полный HTTP-контракт также повторяется в image CI.
 
 ## Идентификация снимка
 
