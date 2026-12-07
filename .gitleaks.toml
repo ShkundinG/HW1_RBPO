@@ -1,0 +1,13 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Generated output, local scanner installs and Git metadata"
+paths = ['''(^|[\\/])(?:node_modules|dist|\.test-dist|\.ek3-tools|\.git)(?:[\\/]|$)''']
+
+[[rules]]
+id = "notes-api-token-literal"
+description = "Possible literal Notes Service API token"
+regex = '''\bNOTES_API_TOKEN\s*(?:=|:)\s*["']?([A-Za-z0-9._~+/-]{20,128})'''
+secretGroup = 1
+keywords = ["NOTES_API_TOKEN"]

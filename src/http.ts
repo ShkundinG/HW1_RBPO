@@ -4,6 +4,7 @@ import { NotesStore } from "./store.js";
 
 export type NotesServerOptions = {
   port: number;
+  host?: string;
   token: string;
   store?: NotesStore;
 };
@@ -25,8 +26,12 @@ export function startNotesServer(options: NotesServerOptions): Promise<Server> {
     });
   });
 
-  return new Promise((resolve) => {
-    server.listen(options.port, () => resolve(server));
+  return new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(options.port, options.host ?? "127.0.0.1", () => {
+      server.off("error", reject);
+      resolve(server);
+    });
   });
 }
 
@@ -51,7 +56,7 @@ async function handleRequest(
   }
 
   if (route.method === "POST" && route.pathname === "/notes") {
-    const input = (await readJson(request)) as CreateNoteInput;
+    const input = (await readJson(request, response)) as CreateNoteInput;
     sendJson(response, 201, { note: store.create(OWNER_ID, input) });
     return;
   }
@@ -62,7 +67,7 @@ async function handleRequest(
   }
 
   if (route.noteId && route.method === "PATCH") {
-    const input = (await readJson(request)) as UpdateNoteInput;
+    const input = (await readJson(request, response)) as UpdateNoteInput;
     sendJson(response, 200, { note: store.update(OWNER_ID, route.noteId, input) });
     return;
   }
@@ -94,29 +99,41 @@ function requireBearerToken(request: IncomingMessage, token: string): void {
   }
 }
 
-async function readJson(request: IncomingMessage): Promise<unknown> {
+async function readJson(
+  request: IncomingMessage,
+  response: ServerResponse
+): Promise<object> {
   const chunks: Buffer[] = [];
   let totalBytes = 0;
 
-  for await (const chunk of request) {
+  // Keep the socket writable until the server has sent the rejection.
+  for await (const chunk of request.iterator({ destroyOnReturn: false })) {
     const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
     totalBytes += buffer.length;
     if (totalBytes > JSON_LIMIT_BYTES) {
+      response.setHeader("Connection", "close");
       throw new ApiError(400, "bad_json", "JSON body is too large");
     }
     chunks.push(buffer);
   }
 
+  let value: unknown;
   try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+    value = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
   } catch {
     throw new ApiError(400, "bad_json", "Request body must be valid JSON");
   }
+
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new ApiError(400, "validation_error", "Request body must be a JSON object");
+  }
+  return value;
 }
 
 function sendJson(response: ServerResponse, status: number, payload: unknown): void {
   response.statusCode = status;
   response.setHeader("X-Content-Type-Options", "nosniff");
+  response.setHeader("Cache-Control", "no-store");
 
   if (payload === undefined) {
     response.end();

@@ -29,8 +29,8 @@ export class NotesStore {
       id: randomUUID(),
       ownerId,
       title: validateTitle(input.title),
-      content: validateContent(input.content ?? ""),
-      tags: validateTags(input.tags ?? []),
+      content: validateContent(input.content === undefined ? "" : input.content),
+      tags: validateTags(input.tags === undefined ? [] : input.tags),
       archived: false,
       createdAt: now,
       updatedAt: now

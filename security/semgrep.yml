@@ -1,0 +1,49 @@
+rules:
+  - id: notes-dynamic-code-execution
+    languages: [typescript]
+    severity: ERROR
+    message: Keep dynamic code execution out of HTTP request processing.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+      - pattern: Function(...)
+
+  - id: notes-child-process-import
+    languages: [typescript]
+    severity: ERROR
+    message: The service does not require the ability to launch child processes.
+    pattern-either:
+      - pattern: import ... from "node:child_process"
+      - pattern: import ... from "child_process"
+      - pattern: require("node:child_process")
+      - pattern: require("child_process")
+      - pattern: import("node:child_process")
+      - pattern: import("child_process")
+
+  - id: notes-credential-logging
+    languages: [typescript]
+    severity: ERROR
+    message: Keep credentials and complete request headers out of console logs.
+    pattern-either:
+      - pattern: console.$METHOD(..., $REQUEST.headers, ...)
+      - pattern: console.$METHOD(..., $REQUEST.headers.authorization, ...)
+      - pattern: console.$METHOD(..., $REQUEST.headers["authorization"], ...)
+      - pattern: console.$METHOD(..., process.env.NOTES_API_TOKEN, ...)
+      - pattern: console.$METHOD(..., process.env, ...)
+
+  - id: notes-token-fallback
+    languages: [typescript]
+    severity: ERROR
+    message: Require the bearer token from configuration at process startup.
+    pattern-either:
+      - pattern: process.env.NOTES_API_TOKEN || $FALLBACK
+      - pattern: process.env.NOTES_API_TOKEN ?? $FALLBACK
+
+  - id: notes-error-stack-in-response
+    languages: [typescript]
+    severity: ERROR
+    message: Keep runtime stack traces out of HTTP responses.
+    pattern-either:
+      - pattern: $RESPONSE.end($ERROR.stack)
+      - pattern: sendJson($RESPONSE, $STATUS, $ERROR.stack)
+      - pattern: sendJson($RESPONSE, $STATUS, { ..., $KEY: $ERROR.stack, ... })

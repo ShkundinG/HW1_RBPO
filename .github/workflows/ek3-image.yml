@@ -1,0 +1,97 @@
+name: EK3 image evidence
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build candidate and record identity
+        run: |
+          mkdir -p evidence
+          printf '%s\n' "$GITHUB_SHA" > evidence/image.source-commit.txt
+          docker version --format '{{json .}}' > evidence/image.docker-version.json
+          docker build --platform linux/amd64 --provenance=false \
+            --build-arg VCS_REF="$GITHUB_SHA" \
+            --metadata-file evidence/image.build-metadata.json \
+            --iidfile evidence/image.id.txt --tag notes-ek3:ci .
+          docker image inspect "$(cat evidence/image.id.txt)" > evidence/image.metadata.json
+
+      - name: Check health and access policy on the image
+        shell: bash
+        run: |
+          NOTES_API_TOKEN="$(openssl rand -hex 32)"
+          export NOTES_API_TOKEN
+          image_id="$(cat evidence/image.id.txt)"
+          container_id="$(docker run -d --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --env NOTES_API_TOKEN "$image_id")"
+          trap 'docker rm -f "$container_id" >/dev/null' EXIT
+          docker exec "$container_id" node --input-type=module -e '
+            import assert from "node:assert/strict";
+            import { setTimeout as delay } from "node:timers/promises";
+            const base = "http://127.0.0.1:4300";
+            let health;
+            for (let attempt = 0; attempt < 30 && !health; attempt++) {
+              health = await fetch(`${base}/health`).catch(() => undefined);
+              if (!health) await delay(200);
+            }
+            assert.equal(health?.status, 200);
+            assert.equal((await health.json()).status, "ok");
+            assert.equal((await fetch(`${base}/notes`)).status, 401);
+            const notes = await fetch(`${base}/notes`, {
+              headers: { authorization: `Bearer ${process.env.NOTES_API_TOKEN}` }
+            });
+            assert.equal(notes.status, 200);
+            assert.deepEqual(await notes.json(), { notes: [] });
+            console.log("GET /health: 200; GET /notes anonymous: 401; authenticated: 200, empty list");
+          ' | tee evidence/image.smoke.log
+
+      - name: Install verified Trivy and Syft binaries
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location \
+            https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz \
+            --output "$RUNNER_TEMP/trivy.tar.gz"
+          curl --fail --silent --show-error --location \
+            https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_linux_amd64.tar.gz \
+            --output "$RUNNER_TEMP/syft.tar.gz"
+          pushd "$RUNNER_TEMP" >/dev/null
+          sha256sum --check <<'SHA256SUMS'
+          c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy.tar.gz
+          ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b  syft.tar.gz
+          SHA256SUMS
+          tar -xzf trivy.tar.gz trivy
+          tar -xzf syft.tar.gz syft
+          printf '%s\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          popd >/dev/null
+
+      - name: Scan the image and collect its SBOM
+        shell: bash
+        run: |
+          image_id="$(cat evidence/image.id.txt)"
+          trivy image --image-src docker --scanners vuln --format json --exit-code 0 \
+            --output evidence/image.trivy.json "$image_id" 2>&1 | tee evidence/image.scan.log
+          trivy version --format json > evidence/image.trivy-version.json
+          syft scan "docker:$image_id" \
+            --output cyclonedx-json=evidence/image.cdx.json 2>&1 | tee evidence/image.sbom.log
+          syft version --output json > evidence/image.syft-version.json
+
+      - name: Preserve primary image evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ek3-image-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 90

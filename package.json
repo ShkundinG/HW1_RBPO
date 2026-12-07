@@ -9,7 +9,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node --enable-source-maps dist/src/main.js",
-    "test": "tsc -p tsconfig.tests.json && node .test-dist/test/run-tests.js"
+    "test": "tsc -p tsconfig.tests.json && node .test-dist/test/run-tests.js",
+    "test:http": "node test/http-contract.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.18.1",

@@ -1,6 +1,8 @@
 node_modules
 dist
 .test-dist
+.ek3-tools/
+/evidence/
 coverage
 .env
 .env.*
@@ -9,3 +11,4 @@ coverage
 Thumbs.db
 .vscode
 .idea
+.ek3-tools/
