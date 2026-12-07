@@ -33,30 +33,18 @@ jobs:
         shell: bash
         run: |
           NOTES_API_TOKEN="$(openssl rand -hex 32)"
+          echo "::add-mask::$NOTES_API_TOKEN"
           export NOTES_API_TOKEN
           image_id="$(cat evidence/image.id.txt)"
           container_id="$(docker run -d --network none --read-only --cap-drop ALL \
             --security-opt no-new-privileges --env NOTES_API_TOKEN "$image_id")"
           trap 'docker rm -f "$container_id" >/dev/null' EXIT
-          docker exec "$container_id" node --input-type=module -e '
-            import assert from "node:assert/strict";
-            import { setTimeout as delay } from "node:timers/promises";
-            const base = "http://127.0.0.1:4300";
-            let health;
-            for (let attempt = 0; attempt < 30 && !health; attempt++) {
-              health = await fetch(`${base}/health`).catch(() => undefined);
-              if (!health) await delay(200);
-            }
-            assert.equal(health?.status, 200);
-            assert.equal((await health.json()).status, "ok");
-            assert.equal((await fetch(`${base}/notes`)).status, 401);
-            const notes = await fetch(`${base}/notes`, {
-              headers: { authorization: `Bearer ${process.env.NOTES_API_TOKEN}` }
-            });
-            assert.equal(notes.status, 200);
-            assert.deepEqual(await notes.json(), { notes: [] });
-            console.log("GET /health: 200; GET /notes anonymous: 401; authenticated: 200, empty list");
-          ' | tee evidence/image.smoke.log
+          for attempt in $(seq 1 30); do
+            if docker exec "$container_id" node -e 'fetch("http://127.0.0.1:4300/health").then(r=>{if(!r.ok)process.exitCode=1}).catch(()=>process.exitCode=1)'; then break; fi
+            sleep 0.2
+          done
+          docker exec -i -e NOTES_TEST_TOKEN="$NOTES_API_TOKEN" -e NOTES_TEST_STAND=container \
+            "$container_id" node --input-type=module < test/http-contract.mjs 2>&1 | tee evidence/image.http.log
 
       - name: Install verified Trivy and Syft binaries
         shell: bash

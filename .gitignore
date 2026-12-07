@@ -12,3 +12,6 @@ Thumbs.db
 .vscode
 .idea
 .ek3-tools/
+
+# Local reports; publish only reviewed evidence.
+.ek3-run/
